@@ -1,25 +1,25 @@
 # Application in Argo CD
 
 ## What is an Argo CD Application?
-- In Argo CD, an **Application** is the core abstraction used to manage deployments. It represents a *logical group of Kubernetes manifests* that define how an application should be deployed and maintained.
 - These manifests describe:
-  - What resources should exist (Deployments, Services, ConfigMaps, etc. )
-  - Where they should be deployed (Which cluster and namespace)
-  - How Argo CD should keep the live cluster state in sync with the desired state in Git.
-- Rater than applying YAML files manually, Argo CD continuously compares the desired state in your Git repository with the actual state running in the cluster.
+    - What resources should exist (Deployments, Services, ConfigMaps, etc. )
+    - Where they should be deployed (Which cluster and namespace)
+    - How Argo CD should keep the live cluster state in sync with the desired state in Git.
+- Rather than applying YAML files manually, Argo CD continuously compares the desired state in your Git repository with the actual state running in the cluster.
 - If it detects any drift, it can automatically or manually bring the cluster back to the desired state - this is the essence of GitOps.
 - An Argo CD application is not limited to plain YAML files. It can be created from different configuration management tools such as:
-  - **Helm** - for parametrized and templated Kubernetes manifests.
-  - **Kustomize**: for overlay-based configuration management
-  - **Jsonnet**: for programmable configuration
-  - **Plain YAML / directories**: for raw kubernetes manifests.
+    - **Helm** - for parametrized and templated Kubernetes manifests.
+    - **Kustomize**: for overlay-based configuration management
+    - **Jsonnet**: for programmable configuration
+    - **Plain YAML / directories**: for raw kubernetes manifests.
 - Argo CD applications can target:
-  - The same kubernetes cluster where Argo CD itself is running (in-cluster deployments), or
-  - One or more external clusters, making Argo CD a centralized control plane for managing deployments across multiple environments (dev, staging, production)
+    - The same kubernetes cluster where Argo CD itself is running (in-cluster deployments), or
+    - One or more external clusters, making Argo CD a centralized control plane for managing deployments across multiple environments (dev, staging, production)
 
 - The Application  CRD is the Kubernetes resource object representing a deployed application instance in an environment. It is defined by two key pieces of information:
 - `source` : reference to the desired state in Git (repository, revision, path, environment)
-- `destination`: If you refer to an external cluster by name (registered with Argo CD), you don’t need to provide the API server URL. But if you provide both, Argo CD will throw an error. (This behavior comes from how Argo CD resolves cluster references internally.)
+- `destination`: If you refer to an external cluster by name (registered with Argo CD), you don’t need to provide the API server URL. But if you provide both, Argo CD will throw an error. (This behavior comes from how Argo CD resolves cluster references internally.) In Argo CD, an **Application** is the core abstraction used to manage deployments. It represents a *logical group of Kubernetes manifests* that define how an application should be deployed and maintained.
+-
 
 ## Sample Application Manifest Explained
 - A minimal application spec is as follows:
@@ -62,6 +62,7 @@
     webapp   OutOfSync     Missing
     ```
   - The application created successfully, and we can see the Sync Status as `OutOfSync`
+  - When you first create the application, Argo CD often shows OutOfSync because the live cluster doesn’t have the resources yet. This is expected until you sync the app manually or use an automated sync policy.
     ![argocd-application.png](images/argocd-application.png)
     ![webapp-argocd-application.png](images/webapp-argocd-application.png)
 ## Syncing and Monitoring the Application
@@ -185,7 +186,7 @@
 - Verify the Kubernetes resource status
 
     ```
-    kubectl get all -n app2
+    $ kubectl get all -n app2
     NAME                             READY   STATUS    RESTARTS   AGE
     pod/nginx-app-578b6698c8-pqrp9   1/1     Running   0          39s
     pod/nginx-app-578b6698c8-x6n44   1/1     Running   0          39s
@@ -211,11 +212,11 @@ $ kubectl get all -n app
 No resources found in app namespace.
 ```
 
-- We can see the application status of our webapp application in Argo CD dashboard is `Missing`
+- We can see the application status of our webapp application in Argo CD dashboard is `Missing`. Which means the resources are running in cluster but still defines in Git, once synced the Argo CD will recreate it.
 
     ![namespace-issue.png](images/namespace-issue.png)
 - We can resolve this issue just by syncing the application directly from argo cd dashboard. Then the Argo CD will redeploy our nginx webserver to the cluster. 
-- Once the sync is successful, you can find all the kubernetes resources are being created in the cluster.
+- Once the sync is successful, you can find all the Kubernetes resources are being created in the cluster.
 
     ```
     $ kubectl get all -n app
